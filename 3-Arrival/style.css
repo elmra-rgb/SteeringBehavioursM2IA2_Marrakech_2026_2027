@@ -1,0 +1,639 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #04070f;
+  user-select: none;
+  font-family: 'Rajdhani', sans-serif;
+  color: #d8e6ff;
+}
+
+canvas {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* =========================================================
+   BARRE SUPÉRIEURE UNIQUE & NON-SUPERPOSÉE (TOP DECK)
+   ========================================================= */
+#unified-top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 60px;
+  background: linear-gradient(180deg, rgba(4, 9, 22, 0.94) 0%, rgba(3, 6, 16, 0.88) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.28);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  z-index: 100;
+  pointer-events: auto;
+}
+
+/* Gauche : Logo & Groupe de Difficulté */
+.deck-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.deck-logo {
+  font-family: 'Orbitron', monospace;
+  font-size: 13px;
+  font-weight: 900;
+  color: #00f0ff;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
+  white-space: nowrap;
+}
+
+/* Groupe Sélecteur de Difficulté */
+.difficulty-group {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 15, 30, 0.7);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  border-radius: 20px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.diff-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  color: #7090b8;
+  font-family: 'Orbitron', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 4px 10px;
+  cursor: pointer;
+  letter-spacing: 0.8px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.diff-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.diff-btn[data-diff="easy"].active {
+  background: rgba(0, 255, 204, 0.25);
+  color: #00ffcc;
+  border-color: #00ffcc;
+  box-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+}
+
+.diff-btn[data-diff="normal"].active {
+  background: rgba(255, 187, 0, 0.25);
+  color: #ffbb00;
+  border-color: #ffbb00;
+  box-shadow: 0 0 10px rgba(255, 187, 0, 0.5);
+}
+
+.diff-btn[data-diff="hard"].active {
+  background: rgba(255, 0, 85, 0.25);
+  color: #ff0055;
+  border-color: #ff0055;
+  box-shadow: 0 0 10px rgba(255, 0, 85, 0.5);
+}
+
+/* Groupe Sélecteur de Formation & Combat (S, N, L, E) */
+.formation-group {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 15, 30, 0.7);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  border-radius: 20px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.form-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  color: #7090b8;
+  font-family: 'Orbitron', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 4px 9px;
+  cursor: pointer;
+  letter-spacing: 0.8px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.form-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.form-btn.active {
+  background: rgba(0, 240, 255, 0.25);
+  color: #00f0ff;
+  border-color: #00f0ff;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+}
+
+.boss-spawn-btn {
+  background: rgba(255, 0, 85, 0.18);
+  border: 1px solid rgba(255, 0, 85, 0.5);
+  border-radius: 16px;
+  color: #ff3377;
+  font-family: 'Orbitron', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 4px 10px;
+  cursor: pointer;
+  letter-spacing: 0.8px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+  animation: pulse-boss-btn 2s infinite ease-in-out;
+}
+
+@keyframes pulse-boss-btn {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(255, 0, 85, 0.3);
+    border-color: rgba(255, 0, 85, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(255, 0, 85, 0.7);
+    border-color: rgba(255, 0, 85, 0.9);
+    color: #ffffff;
+  }
+}
+
+.boss-spawn-btn:hover {
+  background: rgba(255, 0, 85, 0.4);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Centre : Cartes de Télémétrie */
+.deck-center {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: nowrap;
+}
+
+.deck-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 6px;
+}
+
+.deck-label {
+  font-family: 'Orbitron', monospace;
+  font-size: 8px;
+  font-weight: 700;
+  color: #6c88ac;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.deck-val {
+  font-family: 'Orbitron', monospace;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.val-cyan { color: #00ffcc; text-shadow: 0 0 8px rgba(0, 255, 204, 0.6); }
+.val-gold { color: #ffd700; text-shadow: 0 0 8px rgba(255, 215, 0, 0.6); }
+.val-orange { color: #ff9900; text-shadow: 0 0 8px rgba(255, 153, 0, 0.6); }
+.val-shields { color: #00f0ff; font-size: 11px; letter-spacing: 2px; }
+.val-pink { color: #ff007f; text-shadow: 0 0 8px rgba(255, 0, 127, 0.6); }
+
+/* Jauge d'endurance Turbo */
+.deck-turbo {
+  min-width: 105px;
+}
+
+.deck-stamina-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(10, 20, 36, 0.9);
+  border-radius: 3px;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.deck-stamina-fill {
+  width: 100%;
+  height: 100%;
+  background: #00f0ff;
+  box-shadow: 0 0 8px #00f0ff;
+  transition: width 0.08s linear, background 0.2s;
+}
+
+/* Droite : Bouton Options & Tiroir */
+.deck-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.deck-btn {
+  background: rgba(0, 240, 255, 0.12);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  border-radius: 6px;
+  color: #00f0ff;
+  font-family: 'Orbitron', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 7px 12px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.deck-btn:hover {
+  background: rgba(0, 240, 255, 0.3);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+}
+
+/* Grille de difficulté dans le tiroir */
+.drawer-diff-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.drawer-diff-grid .diff-btn {
+  border-radius: 6px;
+  padding: 7px 10px;
+  text-align: left;
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  background: rgba(10, 22, 45, 0.6);
+}
+
+/* Grille de comportements dans le tiroir */
+.drawer-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.drawer-form-grid .form-btn,
+.drawer-form-grid .boss-spawn-btn {
+  border-radius: 6px;
+  padding: 7px 10px;
+  text-align: left;
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  background: rgba(10, 22, 45, 0.6);
+}
+
+.drawer-form-grid .boss-spawn-btn {
+  border-color: rgba(255, 0, 85, 0.4);
+  background: rgba(40, 10, 25, 0.6);
+  color: #ff4d88;
+}
+
+/* =========================================================
+   TIROIR LATÉRAL DES OPTIONS (COLLAPSED PAR DÉFAUT)
+   ========================================================= */
+#controlPanel {
+  position: fixed;
+  top: 70px;
+  right: 14px;
+  width: 320px;
+  max-height: calc(100vh - 84px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: linear-gradient(135deg, rgba(8, 14, 30, 0.95) 0%, rgba(4, 7, 18, 0.98) 100%);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9), 0 0 25px rgba(0, 220, 255, 0.15) inset;
+  border-radius: 12px;
+  padding: 16px 18px;
+  z-index: 1000;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+}
+
+#controlPanel.collapsed {
+  transform: translateX(calc(100% + 30px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+#controlPanel::-webkit-scrollbar {
+  width: 4px;
+}
+#controlPanel::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+}
+#controlPanel::-webkit-scrollbar-thumb {
+  background: rgba(0, 240, 255, 0.4);
+  border-radius: 2px;
+}
+
+/* Header du tiroir */
+.hud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.hud-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  color: #00f0ff;
+  letter-spacing: 1.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-icon {
+  font-size: 13px;
+  color: #ff007f;
+}
+
+.hud-toggle-btn {
+  background: transparent;
+  border: none;
+  color: #7090c0;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: bold;
+  padding: 2px 6px;
+  transition: color 0.2s;
+}
+.hud-toggle-btn:hover {
+  color: #ff007f;
+}
+
+/* Télémétrie interne */
+.hud-telemetry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: rgba(0, 15, 30, 0.6);
+  border: 1px solid rgba(0, 240, 255, 0.15);
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+}
+
+.telemetry-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.telemetry-label {
+  font-family: 'Orbitron', monospace;
+  font-size: 8px;
+  color: #7090c0;
+}
+
+.telemetry-value {
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: #00ffcc;
+}
+
+/* Titres de section */
+.section-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: #8da4c4;
+  letter-spacing: 1.2px;
+  margin: 10px 0 6px 0;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(0, 240, 255, 0.15);
+}
+
+/* Grille des boutons de mode */
+.mode-selector-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.mode-btn {
+  background: rgba(10, 22, 45, 0.7);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  border-radius: 6px;
+  color: #a0c0e0;
+  font-family: 'Orbitron', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 7px 5px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: center;
+}
+
+.mode-btn:hover {
+  background: rgba(0, 240, 255, 0.2);
+  color: #ffffff;
+  border-color: #00f0ff;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.35) 0%, rgba(255, 0, 127, 0.4) 100%);
+  border-color: #00f0ff;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.5);
+}
+
+/* Rangées de contrôles */
+.control-row {
+  margin-bottom: 8px;
+}
+
+.label-with-val {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #c0d4f0;
+  margin-bottom: 3px;
+}
+
+.val-badge {
+  font-family: 'Orbitron', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: #00f0ff;
+  background: rgba(0, 240, 255, 0.12);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 240, 255, 0.25);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(20, 35, 60, 0.9);
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #00f0ff;
+  cursor: pointer;
+  box-shadow: 0 0 8px #00f0ff;
+}
+
+.hud-select {
+  width: 100%;
+  background: rgba(10, 20, 38, 0.85);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  border-radius: 6px;
+  color: #00f0ff;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 8px;
+  outline: none;
+}
+
+.checkbox-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 10px 0;
+  padding: 6px 8px;
+  background: rgba(0, 15, 30, 0.4);
+  border-radius: 6px;
+  border: 1px solid rgba(0, 240, 255, 0.1);
+}
+
+.hud-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #a0c0e0;
+  cursor: pointer;
+}
+
+.hud-checkbox-label input[type="checkbox"] {
+  accent-color: #00f0ff;
+  cursor: pointer;
+  width: 13px;
+  height: 13px;
+}
+
+.action-buttons {
+  margin-top: 10px;
+}
+
+.hud-btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, #00f0ff 0%, #0088ff 100%);
+  border: none;
+  border-radius: 6px;
+  color: #020712;
+  font-family: 'Orbitron', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 8px 12px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 15px rgba(0, 240, 255, 0.35);
+}
+
+.hud-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 240, 255, 0.55);
+}
+
+.hud-footer-hint {
+  margin-top: 10px;
+  font-size: 9px;
+  color: #607898;
+  text-align: center;
+  border-top: 1px solid rgba(0, 240, 255, 0.1);
+  padding-top: 6px;
+}
+.hud-footer-hint strong {
+  color: #00f0ff;
+}
+
+/* =========================================================
+   BOUTON REJOUER (overlay natif HTML, zéro canvas)
+   ========================================================= */
+#btn-rejouer {
+  display: block;
+  background: linear-gradient(135deg, #00ffcc 0%, #0088ff 100%);
+  border: none;
+  border-radius: 32px;
+  color: #020712;
+  font-family: 'Orbitron', monospace;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  padding: 18px 56px;
+  cursor: pointer;
+  box-shadow: 0 0 32px rgba(0, 255, 204, 0.6), 0 0 60px rgba(0, 136, 255, 0.35);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+  animation: rejouer-pulse 1.8s ease-in-out infinite;
+  white-space: nowrap;
+}
+
+#btn-rejouer:hover {
+  transform: scale(1.07) translateY(-3px);
+  box-shadow: 0 0 48px rgba(0, 255, 204, 0.85), 0 0 80px rgba(0, 136, 255, 0.5);
+}
+
+#btn-rejouer:active {
+  transform: scale(0.96);
+}
+
+@keyframes rejouer-pulse {
+  0%, 100% { box-shadow: 0 0 28px rgba(0, 255, 204, 0.5), 0 0 55px rgba(0, 136, 255, 0.3); }
+  50%       { box-shadow: 0 0 48px rgba(0, 255, 204, 0.85), 0 0 90px rgba(0, 136, 255, 0.55); }
+}

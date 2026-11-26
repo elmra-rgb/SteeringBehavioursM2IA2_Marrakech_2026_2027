@@ -1,0 +1,31 @@
+{
+  "name": "steering-behaviours-m2ia2",
+  "version": "1.0.0",
+  "description": "Simulation et développement de Steering Behaviors (Craig Reynolds GDC 1999) avec p5.js - Master 2 IA2 Marrakech 2026-2027",
+  "main": "scripts/update-readme.js",
+  "scripts": {
+    "update-readme": "node scripts/update-readme.js",
+    "watch": "node scripts/watch-readme.js",
+    "serve": "npx serve ."
+  },
+  "keywords": [
+    "p5js",
+    "steering-behaviors",
+    "craig-reynolds",
+    "autonomous-agents",
+    "artificial-life",
+    "m2-ia2"
+  ],
+  "author": "M2 IA2 Marrakech",
+  "license": "MIT",
+  "dependencies": {
+    "dat.gui": "^0.7.9",
+    "gsap": "^3.15.1",
+    "serve": "^14.2.8",
+    "three": "^0.187.0"
+  },
+  "directories": {
+    "doc": "docs"
+  },
+  "type": "commonjs"
+}

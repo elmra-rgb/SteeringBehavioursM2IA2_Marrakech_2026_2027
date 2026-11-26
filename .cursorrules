@@ -1,0 +1,27 @@
+# Cursor Rules - Steering Behaviors (p5.js)
+
+# Context
+Project: Steering Behaviors M2 IA2 Marrakech (Craig Reynolds GDC 1999 paper implementation).
+Tech Stack: JavaScript ES6+, p5.js, HTML5 Canvas.
+
+# Critical Architectural Rules
+1. ONE CLASS PER FILE. No exceptions (except purely private local helper objects).
+2. All animated visual elements MUST be instances of Vehicle or a subclass extending Vehicle.
+3. All static elements that could potentially move (Obstacle, Target, Waypoint) MUST also be a Vehicle (with maxSpeed = 0).
+4. Specialized entities (Player, Enemy, Spaceship, Missile, Snake, Boids, FloatingScore) MUST extend Vehicle.
+5. Craig Reynolds' steering formula:
+   steeringForce = desiredVelocity.sub(currentVelocity);
+   steeringForce.limit(maxForce);
+   Always reset acceleration to (0, 0) at the end of update().
+
+# p5.js Best Practices
+- Every show() method MUST be enclosed in push() and pop() to prevent style leaking.
+- Never allocate p5.Vector repeatedly inside draw() loops.
+- All HTML files must load scripts in correct dependency order:
+  libraries/p5.js -> vehicle.js -> subclasses.js -> sketch.js.
+- Visual debug flag: Vehicle.debug toggled by 'd' key.
+
+# Maintenance
+- ALWAYS update `HANDOFF.md` after EVERY operation.
+- ALWAYS execute `node scripts/update-readme.js` after EVERY modification or addition ("tjr tu l'execute").
+- Always consult ARCHITECTURE.md and HANDOFF.md before proposing new designs.

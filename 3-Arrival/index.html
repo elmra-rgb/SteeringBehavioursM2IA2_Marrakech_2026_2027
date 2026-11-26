@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WILD SERPENT 3D — Steering Behaviors M2 IA2 2026-2027</title>
+  <link rel="stylesheet" href="game3D.css" />
+
+  <!-- Local ES Module Import Map for Three.js (works 100% offline via Live Server) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../node_modules/three/build/three.module.js",
+      "three/addons/": "../node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+
+<body>
+
+  <!-- THREE.JS 3D CANVAS -->
+  <div id="game-canvas-container"></div>
+
+  <!-- ═══════════════════════ MAIN MENU ═══════════════════════ -->
+  <div id="screen-main" class="screen active">
+    <div class="main-logo">WILD SERPENT 3D</div>
+    <div class="main-subtitle">◈ Valley Survival · Steering &amp; Neural AI ◈</div>
+    <div class="main-menu-buttons">
+      <button class="btn-menu btn-start" id="btn-play">▶ JOUER</button>
+      <button class="btn-menu" id="btn-settings">⚙ PARAMÈTRES</button>
+      <button class="btn-menu" id="btn-scores">🏆 MEILLEURS SCORES</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ SETTINGS ═══════════════════════ -->
+  <div id="screen-settings" class="screen">
+    <div class="settings-panel">
+      <div class="panel-title">◈ PARAMÈTRES</div>
+
+      <div class="setting-row">
+        <span class="setting-label">Volume Musique</span>
+        <input type="range" id="set-music" min="0" max="100" value="70" />
+        <span class="setting-val" id="val-music">70</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Volume Effets</span>
+        <input type="range" id="set-sfx" min="0" max="100" value="80" />
+        <span class="setting-val" id="val-sfx">80</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Qualité 3D (Bloom)</span>
+        <div class="seg-group" id="seg-quality">
+          <button class="seg-btn" data-val="low">FAIBLE</button>
+          <button class="seg-btn active" data-val="medium">MOYEN</button>
+          <button class="seg-btn" data-val="high">ULTRA</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Vecteurs Debug [D]</span>
+        <div class="seg-group" id="seg-debug">
+          <button class="seg-btn active" data-val="off">OFF</button>
+          <button class="seg-btn" data-val="on">ON</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Vitesse Serpent</span>
+        <input type="range" id="set-speed" min="4" max="14" step="0.5" value="7" />
+        <span class="setting-val" id="val-speed">7</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Force Steering</span>
+        <input type="range" id="set-force" min="0.15" max="1.5" step="0.05" value="0.55" />
+        <span class="setting-val" id="val-force">0.55</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Rayon de Freinage</span>
+        <input type="range" id="set-radius" min="40" max="200" step="10" value="100" />
+        <span class="setting-val" id="val-radius">100</span>
+      </div>
+
+      <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+        <button class="btn-menu" id="btn-settings-back" style="flex:1">← RETOUR</button>
+        <button class="btn-menu btn-start" id="btn-settings-save" style="flex:1">✓ SAUVEGARDER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ HIGH SCORES ═══════════════════════ -->
+  <div id="screen-scores" class="screen">
+    <div class="settings-panel">
+      <div class="panel-title">🏆 MEILLEURS SCORES</div>
+      <div id="scores-list" style="margin-bottom:1.5rem;"></div>
+      <button class="btn-menu" id="btn-scores-back" style="width:100%">← RETOUR</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ LEVEL SELECT ═══════════════════════ -->
+  <div id="screen-levels" class="screen">
+    <div class="main-logo" style="font-size:2.2rem;margin-bottom:0.4rem;">CAMPAGNE · 5 NIVEAUX</div>
+    <div class="main-subtitle" style="margin-bottom:0.8rem;">Gagnez chaque niveau pour débloquer le suivant</div>
+    <div class="campaign-progress-banner" id="campaign-progress-text">AVANCEMENT : NIVEAU 1 / 5</div>
+    <div class="level-cards">
+      <div class="level-card" data-level="lvl1" style="width:175px;">
+        <div class="level-selected-badge">✓</div>
+        <div class="level-card-bg" style="height:82px;font-size:2.2rem;">🟢</div>
+        <div class="level-card-info">
+          <div class="level-card-name">1 · PRAIRIE</div>
+          <div class="level-card-desc">18 fruits · 8 rochers · 3 serpents</div>
+          <div class="level-card-stars">⭐☆☆☆☆</div>
+        </div>
+      </div>
+      <div class="level-card" data-level="lvl2" style="width:175px;">
+        <div class="level-selected-badge">✓</div>
+        <div class="level-card-bg" style="height:82px;font-size:2.2rem;">🔵</div>
+        <div class="level-card-info">
+          <div class="level-card-name">2 · SENTINELLE</div>
+          <div class="level-card-desc">25 fruits · 14 rochers · 2 frelons · 5 serpents</div>
+          <div class="level-card-stars">⭐⭐☆☆☆</div>
+        </div>
+      </div>
+      <div class="level-card" data-level="lvl3" style="width:175px;">
+        <div class="level-selected-badge">✓</div>
+        <div class="level-card-bg" style="height:82px;font-size:2.2rem;">🟡</div>
+        <div class="level-card-info">
+          <div class="level-card-name">3 · TEMPÊTE</div>
+          <div class="level-card-desc">35 fruits · 20 rochers · 3 frelons · 6 serpents</div>
+          <div class="level-card-stars">⭐⭐⭐☆☆</div>
+        </div>
+      </div>
+      <div class="level-card" data-level="lvl4" style="width:175px;">
+        <div class="level-selected-badge">✓</div>
+        <div class="level-card-bg" style="height:82px;font-size:2.2rem;">🟠</div>
+        <div class="level-card-info">
+          <div class="level-card-name">4 · FORTERESSE</div>
+          <div class="level-card-desc">45 fruits · 28 rochers · 5 frelons · 8 serpents</div>
+          <div class="level-card-stars">⭐⭐⭐⭐☆</div>
+        </div>
+      </div>
+      <div class="level-card" data-level="lvl5" style="width:175px;">
+        <div class="level-selected-badge">✓</div>
+        <div class="level-card-bg" style="height:82px;font-size:2.2rem;">🔴</div>
+        <div class="level-card-info">
+          <div class="level-card-name">5 · VORTEX</div>
+          <div class="level-card-desc">60 fruits · 36 rochers · 7 frelons · 10 serpents</div>
+          <div class="level-card-stars">⭐⭐⭐⭐⭐</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:1rem;">
+      <button class="btn-menu" id="btn-levels-back">← RETOUR</button>
+      <button class="btn-menu btn-start" id="btn-levels-start">▶ LANCER LA MISSION</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ CINEMATIC TRANSITION ═══════════════════════ -->
+  <div id="screen-transition" class="screen">
+    <div class="transition-logo" id="trans-label">INITIALISATION...</div>
+    <div class="transition-bar">
+      <div class="transition-fill" id="trans-fill"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PAUSE ═══════════════════════ -->
+  <div id="screen-pause" class="screen">
+    <div class="pause-title">PAUSE</div>
+    <div class="main-menu-buttons">
+      <button class="btn-menu btn-start" id="btn-resume">▶ CONTINUER</button>
+      <button class="btn-menu" id="btn-restart-pause">↺ RECOMMENCER</button>
+      <button class="btn-menu" id="btn-menu-pause">⌂ MENU PRINCIPAL</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ VICTORY / GAME OVER ═══════════════════════ -->
+  <div id="screen-result" class="screen">
+    <canvas id="result-text-canvas"></canvas>
+    <div class="result-score-wrap">
+      <div class="result-stat">
+        <div class="result-stat-lbl">Score Final</div>
+        <div class="result-stat-val" id="res-score">0</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-lbl">Meilleur Score</div>
+        <div class="result-stat-val" id="res-best" style="color:#f1c40f;">0</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-lbl">Avancement</div>
+        <div class="result-stat-val" id="res-level">-</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-lbl">Combo Max</div>
+        <div class="result-stat-val" id="res-combo" style="color:#2ecc71;">x1</div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-menu btn-start" id="btn-next-level" style="display:none;">▶ NIVEAU SUIVANT</button>
+      <button class="btn-menu btn-start" id="btn-result-restart">↺ REJOUER</button>
+      <button class="btn-menu" id="btn-result-menu">⌂ MENU PRINCIPAL</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ IN-GAME HUD ═══════════════════════ -->
+  <div id="hud">
+    <div id="hud-top">
+      <div class="hud-block">
+        <span class="hud-lbl">Score</span>
+        <span class="hud-val" id="hud-score">0</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-lbl">Record</span>
+        <span class="hud-val gold" id="hud-best">0</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-lbl">Combo</span>
+        <span class="hud-val orange" id="hud-combo">x1</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-lbl">Boucliers</span>
+        <div class="hud-shields" id="hud-shields"></div>
+      </div>
+      <div class="hud-block">
+        <span class="hud-lbl">Fruits</span>
+        <span class="hud-val pink" id="hud-orbs">0 / 6</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-lbl">Avancement</span>
+        <span class="hud-val green" id="hud-level">1 / 5</span>
+      </div>
+      <div class="hud-block" style="pointer-events:all">
+        <button class="btn-menu" id="btn-pause-hud" style="font-size:0.65rem;padding:0.4rem 0.7rem;">⏸ PAUSE
+          [P]</button>
+      </div>
+    </div>
+    <div id="hud-progress-wrap">
+      <div id="hud-progress-fill"></div>
+    </div>
+    <div id="hud-powerups">
+      <span id="hud-magnet-badge" class="power-badge" style="display:none;">🧲 AIMANT <b id="hud-magnet-sec">0s</b></span>
+      <span id="hud-frenzy-badge" class="power-badge frenzy" style="display:none;">🔥 FRÉNÉSIE</span>
+    </div>
+    <div id="hud-event-banner"></div>
+  </div>
+
+  <div id="hud-stamina">
+    <span class="stamina-label">DIRIGER [SOURIS OU FLÈCHES ↑↓←→] · TURBO [ESPACE] · CAMÉRA [C] · PAUSE [P] · DEBUG [D]</span>
+    <div class="stamina-track">
+      <div class="stamina-fill" id="stamina-fill"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ DEBUG TELEMETRY HUD [D] ═══════════════════════ -->
+  <div id="hud-debug">
+    <div class="debug-title">◈ MODE DEBUG [D] · REYNOLDS STEERING</div>
+    <div class="debug-grid">
+      <span>Comportement</span><span id="dbg-behavior" class="dbg-val" style="color:#f1c40f;">Seek</span>
+      <span>Position (X, Z)</span><span id="dbg-pos" class="dbg-val">0, 0</span>
+      <span>Vélocité |V|</span><span id="dbg-vel" class="dbg-val">0.00 / 7.0</span>
+      <span>Accélération |A|</span><span id="dbg-acc" class="dbg-val">0.000</span>
+      <span>Force |F|</span><span id="dbg-force-val" class="dbg-val">0.00 / 0.55</span>
+      <span>Distance Cible</span><span id="dbg-target-dist" class="dbg-val">0</span>
+      <span>Voisins / Obstacles</span><span id="dbg-env-det" class="dbg-val">0 / 0</span>
+      <span>Forces (Prim / Évit)</span><span id="dbg-forces-detail" class="dbg-val">0.00 / 0.00</span>
+      <span>Entités Actives</span><span id="dbg-ent" class="dbg-val">0 IA · 0 Frelons</span>
+    </div>
+    <div class="debug-legend-grid">
+      <span style="color:#2ecc71;">● Vélocité</span>
+      <span style="color:#00d2d3;">● Désirée / Frein</span>
+      <span style="color:#e74c3c;">● Steering |F|</span>
+      <span style="color:#ff9f43;">● Rayons / Sép.</span>
+      <span style="color:#3498db;">● Perception</span>
+      <span style="color:#ff4d94;">● Prédiction</span>
+      <span style="color:#9b59b6;">● Wander</span>
+      <span style="color:#f1c40f;">● Collision / Path</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ INTERACTIVE CONTROL PANEL ═══════════════════════ -->
+  <div id="hud-control-panel" class="collapsed">
+    <button id="ctrl-toggle-btn" class="ctrl-header-btn">⚙ PANNEAU STEERING · DEBUG [D] ▾</button>
+    <div id="ctrl-body">
+      <div class="ctrl-actions-row">
+        <button class="ctrl-mini-btn" id="ctrl-play-pause" title="Pause / Play">⏸</button>
+        <button class="ctrl-mini-btn" id="ctrl-restart" title="Redémarrer">↺</button>
+        <button class="ctrl-mini-btn" id="ctrl-debug" title="Mode Debug [D]">🐞 D</button>
+        <button class="ctrl-mini-btn active" id="ctrl-effects" title="Effets Visuels">✨</button>
+        <button class="ctrl-mini-btn" id="ctrl-reset" title="Réinitialiser">⟲</button>
+      </div>
+      <div class="ctrl-actions-row" style="margin-bottom:0.5rem;">
+        <button class="ctrl-mini-btn" id="ctrl-add-ai">+ IA</button>
+        <button class="ctrl-mini-btn" id="ctrl-rem-ai">- IA</button>
+        <button class="ctrl-mini-btn" id="ctrl-add-drone">+ Frelon</button>
+        <button class="ctrl-mini-btn" id="ctrl-rem-drone">- Frelon</button>
+      </div>
+
+      <div class="ctrl-section-title">PHYSIQUE</div>
+      <div class="ctrl-slider-row"><span>Vitesse Max</span><input type="range" data-param="maxSpeed" min="3" max="16"
+          step="0.5" value="7"><span class="ctrl-val">7</span></div>
+      <div class="ctrl-slider-row"><span>Force Max</span><input type="range" data-param="maxForce" min="0.15" max="1.8"
+          step="0.05" value="0.55"><span class="ctrl-val">0.55</span></div>
+      <div class="ctrl-slider-row"><span>Masse</span><input type="range" data-param="mass" min="0.5" max="4.0"
+          step="0.25" value="1.0"><span class="ctrl-val">1</span></div>
+      <div class="ctrl-slider-row"><span>Friction</span><input type="range" data-param="friction" min="0" max="0.12"
+          step="0.01" value="0"><span class="ctrl-val">0</span></div>
+      <div class="ctrl-slider-row"><span>Vitesse Globale</span><input type="range" data-param="globalSpeedScale"
+          min="0.4" max="2.0" step="0.1" value="1.0"><span class="ctrl-val">1</span></div>
+
+      <div class="ctrl-section-title">STEERING BEHAVIORS</div>
+      <div class="ctrl-slider-row"><span>Seek</span><input type="range" data-param="wSeek" min="0" max="2.5" step="0.1"
+          value="1.0"><span class="ctrl-val">1</span></div>
+      <div class="ctrl-slider-row"><span>Flee</span><input type="range" data-param="wFlee" min="0" max="2.5" step="0.1"
+          value="1.0"><span class="ctrl-val">1</span></div>
+      <div class="ctrl-slider-row"><span>Arrive</span><input type="range" data-param="wArrive" min="0" max="2.5"
+          step="0.1" value="1.0"><span class="ctrl-val">1</span></div>
+      <div class="ctrl-slider-row"><span>Pursue</span><input type="range" data-param="wPursue" min="0" max="2.5"
+          step="0.1" value="1.3"><span class="ctrl-val">1.3</span></div>
+      <div class="ctrl-slider-row"><span>Evade</span><input type="range" data-param="wEvade" min="0" max="2.5"
+          step="0.1" value="1.0"><span class="ctrl-val">1</span></div>
+      <div class="ctrl-slider-row"><span>Wander</span><input type="range" data-param="wWander" min="0" max="2.5"
+          step="0.1" value="1.0"><span class="ctrl-val">1</span></div>
+      <div class="ctrl-slider-row"><span>Path Follow</span><input type="range" data-param="wPath" min="0" max="2.5"
+          step="0.1" value="0.85"><span class="ctrl-val">0.85</span></div>
+      <div class="ctrl-slider-row"><span>Obstacle Avoid</span><input type="range" data-param="wAvoid" min="0" max="4.0"
+          step="0.1" value="2.1"><span class="ctrl-val">2.1</span></div>
+      <div class="ctrl-slider-row"><span>Separation</span><input type="range" data-param="wSeparation" min="0" max="3.0"
+          step="0.1" value="1.35"><span class="ctrl-val">1.35</span></div>
+      <div class="ctrl-slider-row"><span>Alignment</span><input type="range" data-param="wAlignment" min="0" max="2.5"
+          step="0.1" value="0.9"><span class="ctrl-val">0.9</span></div>
+      <div class="ctrl-slider-row"><span>Cohesion</span><input type="range" data-param="wCohesion" min="0" max="2.5"
+          step="0.1" value="0.7"><span class="ctrl-val">0.7</span></div>
+
+      <div class="ctrl-section-title">PERCEPTION</div>
+      <div class="ctrl-slider-row"><span>Rayon Percept.</span><input type="range" data-param="perceptionRadius" min="60"
+          max="380" step="10" value="190"><span class="ctrl-val">190</span></div>
+      <div class="ctrl-slider-row"><span>Dist. Obstacles</span><input type="range" data-param="obstacleDetectionDist"
+          min="40" max="220" step="5" value="95"><span class="ctrl-val">95</span></div>
+      <div class="ctrl-slider-row"><span>Dist. Séparation</span><input type="range" data-param="separationDistance"
+          min="18" max="90" step="2" value="36"><span class="ctrl-val">36</span></div>
+      <div class="ctrl-slider-row"><span>Rayon Freinage</span><input type="range" data-param="slowingRadius" min="40"
+          max="200" step="10" value="100"><span class="ctrl-val">100</span></div>
+      <div class="ctrl-slider-row"><span>Champ Vision (°)</span><input type="range" data-param="fovDeg" min="45"
+          max="180" step="5" value="180"><span class="ctrl-val">180</span></div>
+    </div>
+  </div>
+
+  <div id="level-flash"></div>
+
+  <!-- GSAP (local) + 3D Game Module -->
+  <script src="../node_modules/gsap/dist/gsap.min.js"></script>
+  <script type="module" src="ui/GameUI.js"></script>
+</body>
+
+</html>

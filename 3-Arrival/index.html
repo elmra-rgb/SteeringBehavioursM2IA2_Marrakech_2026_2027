@@ -7,14 +7,21 @@
   <title>WILD SERPENT 3D — Steering Behaviors M2 IA2 2026-2027</title>
   <link rel="stylesheet" href="game3D.css" />
 
-  <!-- Local ES Module Import Map for Three.js (works 100% offline via Live Server) -->
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "../node_modules/three/build/three.module.js",
-      "three/addons/": "../node_modules/three/examples/jsm/"
-    }
-  }
+  <!-- ES Module Import Map: local node_modules on Live Server, CDN fallback on GitHub Pages -->
+  <script>
+    (function () {
+      var isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost' || location.protocol === 'file:';
+      var base = isLocal ? '../node_modules/three' : 'https://cdn.jsdelivr.net/npm/three@0.187.0';
+      var im = document.createElement('script');
+      im.type = 'importmap';
+      im.textContent = JSON.stringify({
+        imports: {
+          'three': base + '/build/three.module.js',
+          'three/addons/': base + '/examples/jsm/'
+        }
+      });
+      document.currentScript.after(im);
+    })();
   </script>
 </head>
 
@@ -345,8 +352,16 @@
 
   <div id="level-flash"></div>
 
-  <!-- GSAP (local) + 3D Game Module -->
-  <script src="../node_modules/gsap/dist/gsap.min.js"></script>
+  <!-- GSAP (local on Live Server, CDN fallback on GitHub Pages) + 3D Game Module -->
+  <script>
+    (function () {
+      var isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost' || location.protocol === 'file:';
+      var s = document.createElement('script');
+      s.src = isLocal ? '../node_modules/gsap/dist/gsap.min.js' : 'https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js';
+      s.async = false;
+      document.currentScript.after(s);
+    })();
+  </script>
   <script type="module" src="ui/GameUI.js"></script>
 </body>
 

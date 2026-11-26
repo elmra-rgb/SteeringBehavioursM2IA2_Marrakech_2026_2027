@@ -25,13 +25,6 @@ Un mini-jeu spatial 2D sous **p5.js** mettant en scène des météorites qui tra
 
 ---
 
-### 3. Autres dossiers d'exercices (base du TP)
-- `1-Seek/` : Démonstration de base `seek` et `flee` (p5.js).
-- `4-Wander/` : Expérimentation du comportement d'errance `wander` (p5.js).
-- `5-RainbowFleet/` : Flotte de vaisseaux utilisant `seek`, `arrive` et `flee` (p5.js).
-
----
-
 ## 🚀 Lancer les projets en local
 1. Installer les dépendances locales une seule fois : `npm install` (nécessaire pour Three.js et GSAP dans `3-Arrival/`).
 2. Ouvrir `3-Arrival/index.html` (ou `2-PursueEvade/index.html`) avec **VS Code Live Server** (ex. `http://127.0.0.1:5500/3-Arrival/index.html`).
